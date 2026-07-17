@@ -1,0 +1,1768 @@
+# Panduan Memulai Project Django Modern dengan UV
+>Template project Django modern menggunakan UV sebagai package manager, mengikuti best practice yang umum digunakan di dunia industri.
+>
+>**Tech Stack:** Django — Python 3.14+ — PostgreSQL — UV
+
+---
+
+## Daftar Isi
+
+1. [Tentang Template Ini](#tentang-template-ini)
+2. [Fitur](#fitur)
+3. [Prasyarat](#prasyarat)
+4. [Struktur Project](#struktur-project)
+5. [Penjelasan Arsitektur](#penjelasan-arsitektur)
+6. [Cara Memulai Dari Awal](#cara-memulai-dari-awal)
+7. [Mengelola Dependency](#mengelola-dependency)
+8. [Menggunakan Template Ini (clone)](#menggunakan-template-ini-clone)
+9. [Integrasi Frontend (Opsional)](#integrasi-frontend-opsional--vite--tailwind-css-v4--daisyui)
+10. [Menggunakan Template Frontend (clone)](#menggunakan-template-frontend-clone)
+11. [Referensi](#referensi)
+
+---
+
+## Tentang Template Ini
+
+Template ini adalah **boilerplate project Django** yang sudah diatur dengan struktur folder modern, siap pakai untuk memulai project Django skala kecil hingga besar.
+
+**Kenapa template ini berbeda?**
+- Struktur folder sudah diatur mengikuti best practice industri
+- Settings terpisah per environment (development, production, test)
+- Custom User Model sudah disiapkan sejak awal
+- Routing dipisah antara web dan API
+- Error handlers custom sudah siap
+- Menggunakan UV — package manager Python paling cepat
+
+Template ini cocok untuk:
+- Developer yang ingin memulai project Django baru dengan struktur yang rapi
+- Tim yang ingin standarisasi struktur project Django
+- Siapa saja yang ingin belajar Django modern dengan best practice
+
+---
+
+## Fitur
+
+| Fitur | Keterangan |
+|---|---|
+| **Django** | Versi terbaru (saat ini `>=6.0.7`) |
+| **UV** | Package manager cepat, menggantikan pip |
+| **Modular Apps** | Semua kode bisnis di folder `apps/`, terpisah dari konfigurasi |
+| **Multi-Environment Settings** | `base.py` (shared), `development.py` (lokal), `production.py` (server), `test.py` (testing) |
+| **Custom User Model** | `AUTH_USER_MODEL = "users.User"` — wajib sebelum migrasi pertama |
+| **PostgreSQL** | Driver terpisah: `psycopg2-binary` (dev), `psycopg2` (prod) |
+| **python-decouple** | Konfigurasi aman via file `.env` |
+| **Routing Terstruktur** | Web dan API dipisah di `config/urls/` |
+| **Error Handlers** | Custom 404, 500, 403 siap pakai |
+| **uv.lock** | Dependency version locking untuk konsistensi semua environment |
+
+
+---
+
+## Prasyarat
+
+Sebelum memulai, pastikan sudah terinstall:
+
+| Tools            | Keterangan           | Link Download                                          |
+| ---------------- | -------------------- | ------------------------------------------------------ |
+| **Python 3.14+** | Runtime utama Django | [python.org](https://www.python.org/downloads/)        |
+| **PostgreSQL**   | Database utama       | [postgresql.org](https://www.postgresql.org/download/) |
+| **UV**           | Package manager      | Install di langkah pertama                             |
+
+---
+
+## Struktur Project
+
+Berikut adalah struktur folder lengkap project ini beserta penjelasan fungsi masing-masing:
+
+```
+.
+├── apps/                                  # Seluruh app Django
+│   ├── __init__.py
+│   ├── core/                              # App inti project
+│   │   ├── __init__.py
+│   │   ├── apps.py                        # Konfigurasi app core
+│   │   ├── views.py                       # custom_404, custom_500, custom_403
+│   │   ├── templatetags/                  # Custom template tags Django
+│   │   │   ├── __init__.py
+│   │   ├── management/commands/           # Custom management commands
+│   │   │   ├── __init__.py
+│   │   └── migrations/
+│   │       └── __init__.py
+│   └── users/                             # App manajemen user
+│       ├── __init__.py
+│       ├── apps.py                        # Konfigurasi app users
+│       ├── models.py                      # Custom User Model (AbstractUser)
+│       ├── admin.py                       # UserAdmin terdaftar di admin
+│       ├── views.py                       # View functions/classes
+│       ├── selectors.py                   # Query database reusable
+│       ├── serializers.py                 # Serializer DRF (untuk API nanti)
+│       ├── services.py                    # Business logic
+│       ├── urls/                          # Routing per-app
+│       │   ├── __init__.py
+│       │   ├── web.py                     # Routing halaman web users
+│       │   └── api.py                     # Routing endpoint API users
+│       ├── migrations/
+│       │   └── __init__.py
+│       └── tests/                         # Unit tests
+│           └── __init__.py
+│
+├── common/                                # Kode reusable dipakai semua app
+│   ├── __init__.py
+│   ├── exceptions.py                      # Custom exception classes
+│   ├── mixins.py                          # Reusable view mixins
+│   ├── pagination.py                      # Custom pagination
+│   └── permissions.py                     # Custom permissions
+│
+├── config/                                # Pusat konfigurasi project
+│   ├── __init__.py
+│   ├── urls/                              # ROOT_URLCONF (package, bukan file)
+│   │   ├── __init__.py                    # Entry point routing utama
+│   │   ├── web.py                         # Kumpulan URL web dari semua app
+│   │   └── api.py                         # Kumpulan URL API dari semua app
+│   ├── settings/                          # Settings per environment
+│   │   ├── __init__.py
+│   │   ├── base.py                        # Setting dasar (shared)
+│   │   ├── development.py                 # Setting untuk development lokal
+│   │   ├── production.py                  # Setting untuk production server
+│   │   └── test.py                        # Setting untuk testing
+│   ├── wsgi.py                            # WSGI entry point
+│   └── asgi.py                            # ASGI entry point (WebSocket)
+│
+├── docs/                                  # Dokumentasi project
+│
+│
+├── infrastructure/                        # Integrasi layanan eksternal (email, storage, payment)
+│    └── __init__.py
+│
+├── scripts/                               # Script bantuan
+├── static/                                # File statis (CSS, JS, images)
+│
+│
+├── templates/                             # Template HTML
+│   └── errors/                            # Halaman error custom
+│       ├── 404.html                       # Halaman tidak ditemukan
+│       ├── 500.html                       # Internal server error
+│       └── 403.html                       # Forbidden / tidak punya akses
+│
+├── .env                                   # Environment variables (RAHASIA — jangan di-commit)
+├── .env.example                           # Contoh .env (aman di-commit)
+├── .gitignore                             # File yang diabaikan git
+├── .python-version                        # Versi Python untuk project
+├── manage.py                              # CLI utama Django
+├── pyproject.toml                         # Konfigurasi project dan dependencies
+├── README.md                              # Dokumentasi project
+└── uv.lock                                # Dependency lock file (WAJIB di-commit)
+```
+
+---
+
+## Penjelasan Arsitektur
+
+### Alur Routing
+
+Ketika ada request masuk ke server, Django akan memprosesnya melalui alur berikut:
+
+```
+Browser / Client
+       │
+       ▼
+config/urls/__init__.py        ← ROOT_URLCONF (config.urls)
+       │
+       ├── /admin/             → Django Admin Site
+       │
+       ├── /                   → config/urls/web.py
+       │                            └── apps/*/urls/web.py
+       │                                     └── views.py
+       │
+       └── /api/               → config/urls/api.py
+                                     └── apps/*/urls/api.py
+                                              └── views.py (API)
+```
+
+**Penjelasan:**
+
+1. **`config/urls/__init__.py`** — Entry point (ROOT_URLCONF). Semua request dicek di sini dulu.
+2. **`config/urls/web.py`** — Mengumpulkan semua URL halaman web dari seluruh app.
+3. **`config/urls/api.py`** — Mengumpulkan semua URL endpoint API dari seluruh app.
+4. **`apps/*/urls/web.py`** — Routing spesifik per-app untuk halaman web.
+5. **`apps/*/urls/api.py`** — Routing spesifik per-app untuk API.
+
+> **Mengapa package (`urls/`) bukan file (`urls.py`)?** Dengan package, kita bisa memisahkan routing web dan API tanpa membuat `urls.py` menjadi file yang sangat panjang. Ini lebih terstruktur dan mudah dirawat seiring bertambahnya app.
+
+### Settings per Environment
+
+Settings dipisah menjadi beberapa file agar konfigurasi development dan production tidak tercampur:
+
+| File             | Digunakan Saat             | DEBUG   | Database         | Email              |
+| ---------------- | -------------------------- | ------- | ---------------- | ------------------ |
+| `base.py`        | Semua environment (shared) | —       | —                | —                  |
+| `development.py` | Development lokal          | `True`  | PostgreSQL       | Console (terminal) |
+| `production.py`  | Production server          | `False` | PostgreSQL       | SMTP               |
+| `test.py`        | Testing                    | —       | SQLite (default) | —                  |
+
+Cara mengganti environment:
+
+```bash
+# Di file .env, ubah nilai SETTINGS_MODULE
+SETTINGS_MODULE=config.settings.development   # Untuk coding lokal
+SETTINGS_MODULE=config.settings.production    # Untuk server
+SETTINGS_MODULE=config.settings.test          # Untuk testing
+```
+
+> **Best practice:** Tidak perlu membuat file `.env.production` terpisah. Cukup ubah `SETTINGS_MODULE` di server production menjadi `config.settings.production`.
+
+### Custom User Model
+
+Django merekomendasikan untuk membuat Custom User Model **sebelum migrasi pertama**. Ini karena mengubah User Model setelah migrasi sangat kompleks dan berisiko merusak database.
+
+**Model (`apps/users/models.py`):**
+
+```python
+from django.db import models
+from django.contrib.auth.models import AbstractUser
+
+
+class User(AbstractUser):
+    """
+    Custom User Model.
+    Gunakan sebagai titik ekstensi untuk field tambahan.
+    Contoh: avatar, phone_number, bio, dll.
+    """
+
+    class Meta:
+        db_table = "users"
+        verbose_name = "Pengguna"
+        verbose_name_plural = "Pengguna"
+        ordering = ["-date_joined"]
+
+    def __str__(self):
+        return self.email
+```
+
+**Admin (`apps/users/admin.py`):**
+
+```python
+from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from .models import User
+
+
+@admin.register(User)
+class UserAdmin(BaseUserAdmin):
+    """UserAdmin sudah memiliki semua field dari AbstractUser."""
+    pass
+```
+
+> **Catatan:** `AUTH_USER_MODEL = "users.User"` sudah diatur di `config/settings/base.py`.
+
+### Error Handler
+
+Halaman error custom (404, 500, 403) sudah disiapkan di `apps/core/views.py`:
+
+```python
+from django.shortcuts import render
+from django.http import HttpRequest, HttpResponse
+
+
+def custom_404(request: HttpRequest, exception: Exception) -> HttpResponse:
+    """Halaman tidak ditemukan."""
+    return render(request, "errors/404.html", status=404)
+
+
+def custom_500(request: HttpRequest) -> HttpResponse:
+    """Internal server error."""
+    return render(request, "errors/500.html", status=500)
+
+
+def custom_403(request: HttpRequest, exception: Exception) -> HttpResponse:
+    """Tidak punya akses."""
+    return render(request, "errors/403.html", status=403)
+```
+
+Untuk mengaktifkannya, uncomment baris berikut di `config/urls/__init__.py`:
+
+```python
+handler404 = "apps.core.views.custom_404"
+handler500 = "apps.core.views.custom_500"
+handler403 = "apps.core.views.custom_403"
+```
+
+Template HTML untuk halaman error ada di `templates/errors/`. Silakan isi dengan desain sesuai kebutuhan project.
+
+### selectors.py, services.py, serializers.py
+
+File-file ini adalah pola arsitektur yang memisahkan tanggung jawab (Separation of Concerns):
+
+| File                 | Tanggung Jawab                                         | Contoh Isi                                                    |
+| -------------------- | ------------------------------------------------------ | ------------------------------------------------------------- |
+| **`selectors.py`**   | Query database yang kompleks atau sering dipakai ulang | Filtering, search, pagination query                           |
+| **`services.py`**    | Business logic yang melibatkan banyak langkah          | Proses checkout, generate laporan, workflow approval          |
+| **`serializers.py`** | Validasi dan konversi data untuk API                   | DRF Serializer (ditambahkan saat pakai Django REST Framework) |
+
+**Mengapa dipisah?** Agar view tidak menjadi gemuk (fat view). Query dan business logic bisa di-test secara terpisah tanpa perlu HTTP request.
+
+---
+
+## Cara Memulai Dari Awal
+
+Bagian ini menjelaskan langkah-langkah membuat project seperti ini **dari nol** — dari install UV sampai Django berjalan.
+
+### 1. Install UV
+
+UV adalah package manager untuk Python yang sangat cepat. Ia menggantikan `pip` untuk mengelola dependencies dan virtual environment.
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Verifikasi instalasi:
+
+```bash
+uv --version
+```
+
+### 2. Buat Folder dan Inisialisasi Project
+
+```bash
+mkdir django-project
+cd django-project
+```
+
+Inisialisasi project dengan UV:
+
+```bash
+uv init
+```
+
+Perintah ini akan membuat file berikut:
+- `pyproject.toml` — Konfigurasi project dan dependencies
+- `README.md` — Dokumentasi project
+- `main.py` — File utama (tidak dipakai Django, hapus)
+
+```bash
+rm main.py
+```
+
+### 3. Virtual Environment
+
+Virtual environment mengisolasi dependencies project dari sistem utama.
+
+```bash
+uv venv
+```
+
+Aktifkan virtual environment:
+
+**Linux / macOS:**
+```bash
+source .venv/bin/activate
+```
+
+**Windows (Command Prompt):**
+```cmd
+.venv\Scripts\activate.bat
+```
+
+**Windows (PowerShell):**
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Jika berhasil, prompt akan berubah menjadi `(.venv) django-project$`.
+
+> **Catatan:** UV secara otomatis mendeteksi versi Python yang tersedia. Untuk menentukan versi eksplisit: `uv venv --python 3.12`.
+
+### 4. Install Dependencies
+
+```bash
+uv add django
+uv add python-decouple
+uv add --group dev psycopg2-binary
+uv add --group prod psycopg2
+```
+
+Penjelasan masing-masing dependency:
+
+| Package           | Fungsi                                            | Environment |
+| ----------------- | ------------------------------------------------- | ----------- |
+| `django`          | Framework web Python                              | Semua       |
+| `python-decouple` | Membaca konfigurasi dari file `.env`              | Semua       |
+| `psycopg2-binary` | Driver PostgreSQL untuk development               | Dev         |
+| `psycopg2`        | Driver PostgreSQL untuk production (lebih stabil) | Prod        |
+
+> **Catatan:** `psycopg2-binary` cocok untuk development. Untuk production, gunakan `psycopg2` yang dikompilasi dari source.
+
+### 5. Buat Project Django
+
+```bash
+uv run django-admin startproject config .
+```
+
+Tanda titik (`.`) memastikan file project dibuat langsung di folder aktif, bukan di subfolder baru.
+
+Struktur yang dihasilkan:
+
+```
+django-project/
+├── config/
+│   ├── __init__.py
+│   ├── asgi.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── .venv/
+├── .gitignore
+├── manage.py
+├── pyproject.toml
+└── uv.lock
+```
+
+### 6. Restruktur Folder
+
+Sekarang kita akan mengubah struktur default Django menjadi struktur modern.
+
+#### Settings per Environment
+
+```bash
+mkdir -p config/settings
+touch config/settings/__init__.py
+mv config/settings.py config/settings/base.py
+touch config/settings/development.py
+touch config/settings/production.py
+touch config/settings/test.py
+```
+
+Penjelasan:
+- `base.py` — Setting yang digunakan di semua environment (shared)
+- `development.py` — Setting khusus development (DEBUG=True, console email)
+- `production.py` — Setting khusus production (DEBUG=False, security headers, SMTP)
+- `test.py` — Setting khusus testing (bisa pakai SQLite)
+
+#### Routing Package
+
+```bash
+mkdir config/urls
+mv config/urls.py config/urls/__init__.py
+touch config/urls/web.py config/urls/api.py
+```
+
+> **Mengapa diubah?** File `urls.py` diubah menjadi package (`urls/`) agar kita bisa memisahkan routing web dan API tanpa membuat satu file menjadi sangat panjang.
+
+#### Folder Pendukung
+
+```bash
+mkdir apps common docs infrastructure scripts static templates templates/errors
+touch apps/__init__.py common/__init__.py infrastructure/__init__.py
+touch templates/errors/404.html templates/errors/500.html templates/errors/403.html
+```
+
+Penjelasan folder:
+- `apps/` — Semua app Django (core, users, dan app lainnya)
+- `common/` — Kode yang dipakai bersama (exceptions, mixins, permissions)
+- `docs/` — Dokumentasi project
+- `infrastructure/` — Integrasi layanan eksternal (email, storage, payment)
+- `scripts/` — Script bantuan (backup, seed data, deploy)
+- `static/` — File statis (CSS, JavaScript, images)
+- `templates/errors/` — Template halaman error custom
+
+### 7. Buat App Users
+
+App `users` menangani autentikasi, registrasi, dan profil user.
+
+```bash
+uv run manage.py startapp users apps/users
+```
+
+Tambahkan struktur folder tambahan:
+
+```bash
+mkdir -p apps/users/urls apps/users/tests
+touch apps/users/urls/__init__.py apps/users/urls/web.py apps/users/urls/api.py
+touch apps/users/tests/__init__.py
+touch apps/users/selectors.py apps/users/serializers.py apps/users/services.py
+```
+
+### 8. Buat App Core
+
+App `core` adalah app inti yang menyimpan base models, custom error handlers, site-wide configuration, dan utility yang membutuhkan model atau migration.
+
+```bash
+uv run manage.py startapp core apps/core
+mkdir -p apps/core/templatetags
+touch apps/core/templatetags/__init__.py
+```
+
+### 9. Update `apps.py`
+
+Ubah konfigurasi app agar nama module-nya sesuai dengan struktur folder.
+
+**`apps/users/apps.py`:**
+
+```python
+from django.apps import AppConfig
+
+
+class UsersConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.users"
+    label = "users"
+    verbose_name = "Authentication and Authorization"
+```
+
+> Parameter `name = "apps.users"` wajib menggunakan full path module, bukan `"users"`.
+
+**`apps/core/apps.py`:**
+
+```python
+from django.apps import AppConfig
+
+
+class CoreConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.core"
+```
+
+### 10. Konfigurasi Environment Variables
+
+```bash
+touch .env .env.example
+```
+
+File `.env` menyimpan konfigurasi rahasia (tidak di-commit). File `.env.example` adalah template-nya (aman di-commit).
+
+Isi `.env`:
+
+```text
+# ==========================================
+# CORE DJANGO SETTINGS
+# ==========================================
+# SETTINGS_MODULE disesuaikan untuk development, production atau test.
+SETTINGS_MODULE=config.settings.development
+SECRET_KEY=ganti_dengan_secret_key_yang_panjang_dan_acak
+# ALLOWED_HOSTS disesuaikan environment:
+# Development: 127.0.0.1,localhost
+# Production: domain-asli.com,www.domain-asli.com
+ALLOWED_HOSTS=127.0.0.1,localhost
+
+# CSRF_TRUSTED_ORIGINS — domain/ip yang diizinkan kirim POST
+# Development: http://localhost,http://127.0.0.1
+# Production: https://domain-asli.com,https://www.domain-asli.com
+CSRF_TRUSTED_ORIGINS=http://localhost,http://127.0.0.1
+
+# ==========================================
+# DATABASE (PostgreSQL)
+# ==========================================
+DB_NAME=nama_database_anda
+DB_USER=user_database_anda
+DB_PASSWORD=password_database_anda
+DB_HOST=127.0.0.1
+DB_PORT=5432
+
+# ==========================================
+# EMAIL SMTP
+# ==========================================
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=email_anda@gmail.com
+EMAIL_HOST_PASSWORD=app_password_email_anda
+EMAIL_USE_TLS=True
+
+# ==========================================
+# STORAGE (Optional - AWS S3)
+# ==========================================
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_STORAGE_BUCKET_NAME=
+
+# ==========================================
+# THIRD PARTY API
+# ==========================================
+MIDTRANS_SERVER_KEY=
+MIDTRANS_CLIENT_KEY=
+```
+
+### 11. Salin File Konfigurasi
+
+Setelah struktur folder siap, salin konten file konfigurasi berikut ke project kamu.
+
+#### `config/settings/base.py`
+
+```python
+from pathlib import Path
+from decouple import Csv, config as env
+
+# BASE_DIR naik 2 level: config/settings/ → config/ → root project
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+SECRET_KEY = env("SECRET_KEY")
+
+ALLOWED_HOSTS = env("ALLOWED_HOSTS", cast=Csv())
+
+# Application definition
+DJANGO_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+]
+
+THIRD_PARTY_APPS = []
+
+LOCAL_APPS = ["apps.core", "apps.users"]
+
+INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS + THIRD_PARTY_APPS
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ]
+        },
+    }
+]
+
+WSGI_APPLICATION = "config.wsgi.application"
+
+# Password validation
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+    },
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# Internationalization
+LANGUAGE_CODE = "id-id"
+TIME_ZONE = "Asia/Jakarta"
+USE_I18N = True
+USE_TZ = True
+
+# Static & Media Files
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+
+MEDIA_URL = "/media/"
+
+# Primary key field type
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Custom User Model
+AUTH_USER_MODEL = "users.User"
+```
+
+#### `config/settings/development.py`
+
+```python
+from .base import *
+
+DEBUG = True
+
+# Database
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": env("DB_NAME"),
+        "USER": env("DB_USER"),
+        "PASSWORD": env("DB_PASSWORD"),
+        "HOST": env("DB_HOST"),
+        "PORT": env("DB_PORT", cast=int),
+    }
+}
+
+MEDIA_ROOT = BASE_DIR / "media"
+
+# Email (tampilkan di terminal saat development)
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# CSRF — domain/ip yang diizinkan kirim POST request
+# Override di .env kalau butuh origin tambahan
+CSRF_TRUSTED_ORIGINS = env(
+    "CSRF_TRUSTED_ORIGINS", cast=Csv(), default="http://localhost,http://127.0.0.1"
+)
+
+# Django Debug Toolbar (opsional, install dulu: uv add --dev django-debug-toolbar)
+# INSTALLED_APPS += ["debug_toolbar"]
+# MIDDLEWARE += ["debug_toolbar.middleware.DebugToolbarMiddleware"]
+# INTERNAL_IPS = ["127.0.0.1"]
+
+# Logging
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "INFO"},
+}
+```
+
+#### `config/settings/production.py`
+
+```python
+from .base import *
+
+# ==========================================
+# PRODUCTION SETTINGS
+# ==========================================
+# Copy file ini ke production server, sesuaikan nilai di .env
+
+DEBUG = False
+
+ALLOWED_HOSTS = env("ALLOWED_HOSTS", cast=Csv())
+
+# ==========================================
+# DATABASE
+# ==========================================
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": env("DB_NAME"),
+        "USER": env("DB_USER"),
+        "PASSWORD": env("DB_PASSWORD"),
+        "HOST": env("DB_HOST"),
+        "PORT": env("DB_PORT", cast=int),
+        "CONN_MAX_AGE": 60,
+    }
+}
+
+# ==========================================
+# STATIC & MEDIA FILES
+# ==========================================
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+    }
+}
+
+MEDIA_ROOT = BASE_DIR / "media"
+
+# ==========================================
+# SECURITY HEADERS
+# ==========================================
+
+# Isi dengan domain asli, contoh: ["https://example.com"]
+CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS", cast=Csv(), default="")
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+
+# HSTS — aktifkan setelah HTTPS berjalan benar
+# SECURE_HSTS_SECONDS = 31536000   # 1 tahun
+# SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+# SECURE_HSTS_PRELOAD = True
+
+X_FRAME_OPTIONS = "DENY"
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+
+# Session
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_AGE = 259200  # 3 hari
+SESSION_SAVE_EVERY_REQUEST = True
+
+# ==========================================
+# EMAIL SMTP
+# ==========================================
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = env("EMAIL_HOST")
+EMAIL_PORT = env("EMAIL_PORT", cast=int, default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
+EMAIL_USE_TLS = env("EMAIL_USE_TLS", cast=bool, default=True)
+
+# ==========================================
+# LOGGING
+# ==========================================
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {"format": "[{asctime}] {levelname} {name}: {message}", "style": "{"}
+    },
+    "handlers": {
+        "file": {
+            "class": "logging.FileHandler",
+            "filename": BASE_DIR / "logs/django.log",
+            "formatter": "verbose",
+        }
+    },
+    "root": {"handlers": ["file"], "level": "WARNING"},
+}
+```
+
+#### `manage.py`
+
+```python
+#!/usr/bin/env python
+"""Django's command-line utility for administrative tasks."""
+
+import os
+import sys
+from decouple import config as env
+
+
+def main():
+    """Run administrative tasks."""
+    os.environ.setdefault(
+        "DJANGO_SETTINGS_MODULE",
+        env("SETTINGS_MODULE", default="config.settings.development"),
+    )
+    try:
+        from django.core.management import execute_from_command_line
+    except ImportError as exc:
+        raise ImportError(
+            "Couldn't import Django. Are you sure it's installed and "
+            "available on your PYTHONPATH environment variable? Did you "
+            "forget to activate a virtual environment?"
+        ) from exc
+    execute_from_command_line(sys.argv)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+#### `config/wsgi.py`
+
+```python
+"""WSGI config for config project."""
+
+import os
+from django.core.wsgi import get_wsgi_application
+from decouple import config as env
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", env("SETTINGS_MODULE"))
+
+application = get_wsgi_application()
+```
+
+#### `config/asgi.py`
+
+```python
+"""ASGI config for config project."""
+
+import os
+from django.core.asgi import get_asgi_application
+from decouple import config as env
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", env("SETTINGS_MODULE"))
+
+application = get_asgi_application()
+```
+
+#### `config/urls/__init__.py`
+
+```python
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    # path("", include("config.urls.web")),
+    # path("api/", include("config.urls.api")),
+]
+
+
+# Melayani file media saat development lokal.
+# Di production, tugas ini diambil alih oleh Nginx.
+# if settings.DEBUG:
+#     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+#     from apps.core.views import custom_403, custom_404, custom_500
+#     from debug_toolbar.toolbar import debug_toolbar_urls
+
+#     urlpatterns += [
+#         path("test-404/", custom_404, {"exception": Exception("Test 404")}),
+#         path("test-500/", custom_500),
+#         path("test-403/", custom_403, {"exception": Exception("Test 403")}),
+#     ] + debug_toolbar_urls()
+
+# Aktifkan error handler setelah selesai:
+# handler404 = "apps.core.views.custom_404"
+# handler500 = "apps.core.views.custom_500"
+# handler403 = "apps.core.views.custom_403"
+```
+
+#### `config/urls/web.py`
+
+```python
+from django.urls import path, include
+
+urlpatterns = [
+    # path("users/", include("apps.users.urls.web")),
+]
+```
+
+#### `config/urls/api.py`
+
+```python
+from django.urls import path, include
+
+urlpatterns = [
+    # path("users/", include("apps.users.urls.api")),
+]
+```
+
+#### `apps/users/models.py`
+
+```python
+from django.db import models
+from django.contrib.auth.models import AbstractUser
+
+
+class User(AbstractUser):
+    """
+    Custom User Model.
+    Gunakan sebagai titik ekstensi untuk field tambahan.
+    misalnya: avatar, phone_number, dll.
+    """
+
+    class Meta:
+        db_table = "users"
+        verbose_name = "Pengguna"
+        verbose_name_plural = "Pengguna"
+        ordering = ["-date_joined"]
+
+    def __str__(self):
+        return self.email
+```
+
+#### `apps/users/admin.py`
+
+```python
+from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from .models import User
+
+
+@admin.register(User)
+class UserAdmin(BaseUserAdmin):
+    pass
+```
+
+#### `apps/core/views.py`
+
+```python
+from django.shortcuts import render
+from django.http import HttpRequest, HttpResponse
+
+
+def custom_404(request: HttpRequest, exception: Exception) -> HttpResponse:
+    """Halaman 404 kustom."""
+    return render(request, "errors/404.html", status=404)
+
+
+def custom_500(request: HttpRequest) -> HttpResponse:
+    """Halaman 500 kustom."""
+    return render(request, "errors/500.html", status=500)
+
+
+def custom_403(request: HttpRequest, exception: Exception) -> HttpResponse:
+    """Halaman 403 kustom."""
+    return render(request, "errors/403.html", status=403)
+```
+
+#### `config/settings/test.py`
+
+File ini bisa dikosongkan atau diisi untuk konfigurasi testing:
+
+```python
+from .base import *
+
+# Testing biasanya pakai SQLite agar cepat
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+    }
+}
+```
+
+### 12. Generate Secret Key & Migrasi
+
+```bash
+# Generate secret key
+uv run python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+# Salin hasilnya ke SECRET_KEY di .env
+```
+
+**PENTING — Custom User Model:** Karena kita sudah membuat Custom User Model di `apps/users/models.py` dan mendaftarkannya di `AUTH_USER_MODEL`, migrasi harus dilakukan sekarang.
+
+```bash
+uv run manage.py makemigrations
+uv run manage.py migrate
+```
+
+Buat superuser untuk mengakses admin:
+
+```bash
+uv run manage.py createsuperuser
+```
+
+### 13. Verifikasi Project
+
+Jalankan Django system check untuk memastikan tidak ada konfigurasi yang salah:
+
+```bash
+uv run manage.py check
+```
+
+Jika output: `System check identified no issues (0 silenced)`, berarti semua konfigurasi sudah benar.
+
+Jalankan development server:
+
+```bash
+uv run manage.py runserver
+```
+
+Buka browser dan akses:
+
+| URL                            | Fungsi                                |
+| ------------------------------ | ------------------------------------- |
+| `http://127.0.0.1:8000/admin/` | Django Admin (login dengan superuser) |
+| `http://127.0.0.1:8000/`       | Halaman utama (kosong, siap diisi)    |
+
+---
+
+## Mengelola Dependency
+
+### Menambah Dependency Baru
+
+```bash
+# Untuk semua environment
+uv add <nama-package>
+
+# Contoh
+uv add pillow                    # Pengolahan gambar
+uv add djangorestframework       # REST API framework
+```
+
+### Development Dependency (hanya lokal)
+
+```bash
+uv add --group dev <nama-package>
+
+# Contoh
+uv add --group dev django-debug-toolbar   # Debugging queries
+uv add --group dev pytest                  # Testing framework
+uv add --group dev ruff                    # Linter & formatter
+```
+
+### Production Dependency (hanya server)
+
+```bash
+uv add --group prod <nama-package>
+
+# Contoh
+uv add --group prod gunicorn      # WSGI server
+uv add --group prod sentry-sdk    # Error monitoring
+```
+
+### Update Dependency
+
+```bash
+# Update semua dependency
+uv sync --upgrade
+
+# Update ke versi terbaru
+uv add django
+
+# Pin ke versi tertentu
+uv add "django>=6.0.7"
+```
+
+### Melihat dan Menghapus
+
+```bash
+# Lihat semua package terinstall
+uv pip list
+
+# Menampilkan versi saat ini dan versi terbaru
+uv pip list --outdated
+
+# Hapus package
+uv remove <nama-package>
+uv remove --group dev <nama-package>
+```
+
+> **Catatan Penting:** File `uv.lock` **wajib di-commit** ke repository. File ini memastikan versi dependency konsisten di semua environment (lokal, staging, production).
+
+---
+
+## Menggunakan Template Ini (clone)
+
+Sebagai alternatif dari langkah manual di atas, kamu bisa langsung menggunakan repositori ini sebagai template project:
+
+```bash
+# Clone repository
+git clone https://github.com/ridhoprabwo/django-modern-structure-with-uv.git
+cd django-modern-structure-with-uv
+
+# Hapus riwayat git template, mulai repo baru
+rm -rf .git
+git init
+
+# Buat virtual environment dan install dependencies
+uv venv
+source .venv/bin/activate      # Linux/macOS
+# .venv\Scripts\activate       # Windows (Command Prompt)
+# .venv\Scripts\Activate.ps1   # Windows (PowerShell)
+
+uv sync --group dev
+
+# Konfigurasi environment
+cp .env.example .env
+```
+
+Buka file `.env` dan isi konfigurasi berikut:
+
+```text
+SETTINGS_MODULE=config.settings.development
+SECRET_KEY=generate_dengan_perintah_di_bawah
+ALLOWED_HOSTS=127.0.0.1,localhost
+
+DB_NAME=nama_database_anda
+DB_USER=user_database_anda
+DB_PASSWORD=password_database_anda
+DB_HOST=127.0.0.1
+DB_PORT=5432
+```
+
+Generate secret key:
+
+```bash
+uv run python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+# Salin hasilnya ke SECRET_KEY di .env
+```
+
+Jalankan migrasi dan verifikasi:
+
+```bash
+uv run manage.py migrate
+uv run manage.py createsuperuser
+uv run manage.py check
+uv run manage.py runserver
+```
+
+Buka `http://127.0.0.1:8000/admin/` dan login dengan superuser yang sudah dibuat.
+
+> **Catatan:** Langkah-langkah di atas (migrasi, superuser, check, runserver) sama seperti yang dijelaskan di bagian [Cara Memulai Dari Awal](#13-verifikasi-project). Jika kamu sudah mengikuti panduan manual, lewati bagian ini.
+
+---
+
+## Integrasi Frontend (Opsional) — Vite + Tailwind CSS v4 + daisyUI
+> ⚠️ **Bagian ini bersifat opsional.** Hanya diperlukan jika kamu ingin menambahkan Vite, Tailwind CSS v4, dan daisyUI sebagai frontend stack di project ini.
+
+---
+
+## 1. Memahami Cara Kerja Integrasi Ini
+
+Sebelum mulai, penting untuk memahami **mengapa** integrasi ini dibutuhkan dan **bagaimana** cara kerjanya.
+
+### Masalah yang Diselesaikan
+
+Django secara bawaan hanya bisa melayani file statis yang sudah jadi (CSS, JS biasa). Django tidak bisa memproses Tailwind CSS atau JavaScript modern dengan sendirinya. Di sinilah Vite berperan.
+
+### Cara Kerjanya
+
+**Saat Development (mode coding):**
+```
+Browser
+  │
+  ├── Halaman HTML ──► Django (port 8000) ──► Render template
+  │
+  └── Aset CSS/JS  ──► Vite Dev Server (port 5173) ──► Hot Reload otomatis
+```
+Django melayani halaman, Vite melayani aset. Keduanya berjalan bersamaan.
+
+**Saat Production (deployment):**
+```
+Browser
+  │
+  └── Semua request ──► Nginx ──► Django (aset dari static/dist/ yang sudah di-build)
+```
+Vite sudah tidak berjalan. Semua aset sudah dikompilasi menjadi file siap pakai.
+
+### Struktur Folder yang Akan Terbentuk
+
+```
+django_project/
+├── assets/                  ← File sumber (CSS/JS mentah, ditulis developer)
+│   ├── css/
+│   │   └── input.css        ← Titik masuk CSS, di sini Tailwind diimport
+│   └── js/
+│       └── main.js          ← Titik masuk JS
+│
+├── static/
+│   └── dist/                ← Hasil build Vite (jangan diedit manual)
+│       ├── css/
+│       │   └── main.css
+│       └── js/
+│           └── main.js
+│
+└── vite.config.js           ← Konfigurasi Vite
+```
+
+> **Aturan penting:** Folder `assets/` adalah tempat Anda menulis kode. Folder `static/dist/` adalah hasil kompilasi otomatis oleh Vite — jangan diedit manual karena akan tertimpa setiap kali build dijalankan.
+
+---
+
+## 2. Inisialisasi Node.js di Project Django
+
+Pastikan berada di direktori root project (sejajar dengan `manage.py`), lalu jalankan:
+
+```bash
+# Membuat file package.json dengan nilai default
+npm init -y
+```
+
+Kemudian install semua dependency frontend yang dibutuhkan:
+
+```bash
+npm install vite @tailwindcss/vite tailwindcss daisyui
+```
+
+Keterangan:
+- `vite` — bundler dan dev server untuk aset frontend
+- `@tailwindcss/vite` — plugin resmi Tailwind CSS untuk Vite (khusus Tailwind v4)
+- `tailwindcss` — framework utility CSS
+- `daisyui` — library komponen UI berbasis Tailwind
+
+Setelah selesai, folder `node_modules/` dan file `package-lock.json` akan terbuat otomatis.
+
+---
+
+## 3. Membuat Struktur Folder Aset
+
+Buat folder-folder yang diperlukan sekaligus:
+
+```bash
+mkdir -p assets/css assets/js static/dist
+```
+
+### A. File `assets/css/input.css`
+
+File ini adalah titik masuk CSS. Buat filenya:
+
+```bash
+touch assets/css/input.css
+```
+
+Isi dengan konfigurasi berikut:
+
+```css
+/* Import Tailwind CSS v4 */
+@import "tailwindcss";
+
+/* Aktifkan daisyUI sebagai plugin */
+@plugin "daisyui";
+
+/*
+ * Beritahu Tailwind di mana harus mencari class yang digunakan,
+ * agar hanya class yang benar-benar dipakai yang masuk ke file CSS hasil build.
+ * Path dihitung dari lokasi file ini (assets/css/).
+ */
+@source "../../templates/**/*.html";
+@source "../../apps/**/templates/**/*.html";
+```
+
+> **Catatan path `@source`:** Path pada direktif `@source` dihitung **relatif terhadap lokasi file CSS** (`assets/css/`), bukan dari root project. `../../templates/` artinya naik dua level: `assets/css/` → `assets/` → root project → `templates/`. Begitu juga `../../apps/` mengarah ke root `apps/`. Pastikan struktur folder sesuai agar Tailwind bisa menemukan class yang dipakai di template HTML.
+
+### B. File `assets/js/main.js`
+
+File ini adalah titik masuk JavaScript. Buat filenya:
+
+```bash
+touch assets/js/main.js
+```
+
+Isi dengan baris berikut:
+
+```javascript
+// Import CSS agar Vite mengenali dan memprosesnya sebagai bagian dari build
+import "../css/input.css";
+
+// Tambahkan kode JavaScript kustom di bawah baris ini
+```
+
+> **Mengapa CSS diimport dari JS?** Ini adalah pola standar Vite. Dengan mengimport CSS dari file JS, Vite bisa mengelola kedua jenis aset ini dalam satu proses build yang efisien.
+
+---
+
+## 4. Membuat Konfigurasi Vite
+
+Buat file `vite.config.js` di root project:
+
+```bash
+touch vite.config.js
+```
+
+Isi dengan konfigurasi berikut:
+
+```javascript
+import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
+import { resolve } from 'path';
+
+export default defineConfig({
+    plugins: [
+        tailwindcss(), // Aktifkan plugin Tailwind CSS v4
+    ],
+
+    /*
+     * base: '/static/' menyelaraskan path aset Vite dengan STATIC_URL Django.
+     * Ini penting agar saat Vite dev server berjalan, Django tahu
+     * harus mengambil aset dari mana.
+     */
+    base: '/static/',
+
+    build: {
+        // Arahkan hasil build ke folder static/dist/ milik Django
+        outDir: resolve(__dirname, 'static/dist'),
+        emptyOutDir: true, // Bersihkan folder dist setiap kali build
+
+        rollupOptions: {
+            // Titik masuk: file JS utama yang mengimport semua aset
+            input: resolve(__dirname, 'assets/js/main.js'),
+
+            output: {
+                /*
+                 * Nama file tanpa hash acak (misal: main.abc123.js → main.js).
+                 * Ini mempermudah pemanggilan di template Django karena
+                 * nama file selalu konsisten dan bisa dipanggil dengan {% static %}.
+                 */
+                entryFileNames: 'js/[name].js',
+                chunkFileNames: 'js/[name].js',
+                assetFileNames: '[ext]/[name].[ext]',
+            },
+        },
+    },
+
+    server: {
+        host: 'localhost',
+        port: 5173,
+        /*
+         * cors: true wajib diaktifkan agar browser mengizinkan Django (port 8000)
+         * memuat aset dari Vite dev server (port 5173) yang berbeda port.
+         */
+        cors: true,
+    },
+});
+```
+
+---
+
+## 5. Mendaftarkan Script npm
+
+Buka file `package.json`, perbarui bagian `"scripts"`:
+
+```json
+"scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+}
+```
+
+Keterangan:
+- `npm run dev` — menjalankan Vite dev server dengan hot reload
+- `npm run build` — mengkompilasi semua aset untuk production
+- `npm run preview` — preview hasil build secara lokal (opsional)
+
+---
+
+## 6. Update `.gitignore`
+
+Tambahkan baris berikut ke file `.gitignore` agar file yang tidak perlu tidak ikut ter-commit:
+
+```text
+# ==========================================
+# NODE.JS & FRONTEND
+# ==========================================
+node_modules/
+
+# Hasil build Vite (di-generate ulang saat deployment)
+static/dist/
+
+# Log npm
+npm-debug.log*
+.npm
+```
+
+>  **Catatan:** File `package-lock.json` **jangan** dimasukkan ke `.gitignore`. File ini wajib di-commit agar versi dependency Node.js konsisten di semua environment, sama seperti `uv.lock` untuk Python.
+
+---
+
+## 7. Menyesuaikan Konfigurasi Django
+
+### A. `config/settings/base.py` — Pastikan context processor `debug` aktif
+
+Context processor `debug` diperlukan agar variabel `{{ debug }}` bisa digunakan di template HTML untuk membedakan mode development dan production.
+
+```python
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",   # ← wajib ada
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+```
+
+> **Catatan:** Jika mengikuti panduan sebelumnya, context processor ini sudah ada. Cukup verifikasi saja.
+
+### B. Tambahkan `INTERNAL_IPS` di `config/settings/development.py`
+
+`INTERNAL_IPS` dibutuhkan agar variabel `debug` tersedia di template HTML — variabel inilah yang nantinya digunakan untuk membedakan apakah aset harus diambil dari Vite dev server atau dari hasil build.
+
+Buka `config/settings/development.py` dan tambahkan:
+
+```python
+# IP yang dianggap sebagai "internal" — diperlukan agar variabel
+# {{ debug }} bernilai True di template saat development lokal.
+INTERNAL_IPS = ["127.0.0.1", "localhost"]
+```
+
+> **Cara kerjanya:** Ketika request berasal dari IP yang ada di `INTERNAL_IPS`, Django menyisipkan variabel `debug = True` ke dalam context template secara otomatis melalui context processor `django.template.context_processors.debug` yang sudah ada di `base.py`.
+
+---
+
+## 8. Membuat Base Template HTML
+
+Buat file `templates/base.html` sebagai template induk yang akan diwarisi oleh semua halaman:
+
+```bash
+touch templates/base.html
+```
+
+Isi dengan kode berikut:
+
+```html
+{% load static %}
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Django Project{% endblock %}</title>
+
+    {% if debug %}
+    <!--
+        Mode Development: Muat aset langsung dari Vite dev server.
+        Vite menangani Hot Module Replacement (HMR) secara otomatis.
+        Pastikan `npm run dev` sedang berjalan di terminal terpisah.
+    -->
+    <script type="module" src="http://localhost:5173/static/@vite/client"></script>
+    <script type="module" src="http://localhost:5173/static/assets/js/main.js"></script>
+
+    {% else %}
+    <!--
+        Mode Production: Muat file hasil build dari static/dist/.
+        Pastikan `npm run build` sudah dijalankan sebelum deployment.
+    -->
+    <link rel="stylesheet" href="{% static 'dist/css/main.css' %}">
+    <script type="module" src="{% static 'dist/js/main.js' %}"></script>
+    {% endif %}
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    {% block content %}{% endblock %}
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>
+```
+
+**Mengapa ada dua cara memuat aset?**
+> - **Development (`debug = True`):** Browser langsung meminta aset ke Vite dev server. Vite memproses dan mengirim CSS/JS secara instan setiap kali file diubah tanpa perlu reload halaman (HMR).
+> - **Production (`debug = False`):** Browser memuat file dari `static/dist/` yang sudah dioptimasi dan di-minify oleh Vite saat `npm run build`.
+
+Kemudian buat halaman verifikasi `templates/index.html` yang mewarisi `base.html`:
+
+```bash
+touch templates/index.html
+```
+
+```html
+{% extends "base.html" %}
+
+{% block title %}Verifikasi Integrasi Frontend{% endblock %}
+
+{% block content %}
+<div class="bg-base-200 min-h-screen flex items-center justify-center">
+    <div class="card bg-base-100 w-96 shadow-xl border border-base-300">
+        <div class="card-body items-center text-center">
+            <h2 class="card-title text-2xl font-bold text-success">
+                Integrasi Berhasil 🌼
+            </h2>
+            <p class="text-base-content/70">
+                Django + Vite + Tailwind CSS v4 + daisyUI
+            </p>
+            <div class="badge badge-success badge-outline mt-2">
+                {% if debug %}Development Mode{% else %}Production Mode{% endif %}
+            </div>
+            <div class="card-actions mt-4">
+                <button class="btn btn-success">Mulai Coding!</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```
+
+> **Mengapa dipisah menjadi `base.html` dan `index.html`?**
+> `base.html` adalah template induk yang berisi kerangka HTML, pemanggilan aset, dan blok yang bisa diisi halaman turunan. Setiap halaman baru cukup `{% extends "base.html" %}` dan mengisi blok yang diperlukan — tidak perlu menulis ulang kerangka HTML dari awal.
+
+---
+
+## 9. Menambahkan URL Sementara untuk Verifikasi
+
+Tambahkan path sementara di `config/urls/__init__.py` untuk mengakses halaman `index.html`:
+
+```python
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import path, include
+from django.views.generic import TemplateView
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+	# path("", include("config.urls.web")),
+    # path("api/", include("config.urls.api")),
+    #
+    # URL sementara untuk verifikasi integrasi frontend.
+    # Hapus atau ganti dengan routing app yang sebenarnya setelah verifikasi berhasil.
+    path("", TemplateView.as_view(template_name="index.html"), name="home"),
+]
+
+# Melayani file media saat development lokal.
+# Di production, tugas ini diambil alih oleh Nginx.
+# if settings.DEBUG:
+#     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+#     from apps.core.views import custom_403, custom_404, custom_500
+#     from debug_toolbar.toolbar import debug_toolbar_urls
+
+#     urlpatterns += [
+#         path("test-404/", custom_404, {"exception": Exception("Test 404")}),
+#         path("test-500/", custom_500),
+#         path("test-403/", custom_403, {"exception": Exception("Test 403")}),
+#     ] + debug_toolbar_urls()
+
+# Aktifkan error handler setelah selesai:
+# handler404 = "apps.core.views.custom_404"
+# handler500 = "apps.core.views.custom_500"
+# handler403 = "apps.core.views.custom_403"
+```
+
+---
+
+## 10. Verifikasi Integrasi
+
+Jalankan dua terminal secara bersamaan:
+
+**Terminal 1 — Vite dev server:**
+```bash
+npm run dev
+```
+
+Output yang diharapkan:
+```
+  VITE v8.x.x  ready in xxx ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://192.168.x.x:5173/
+```
+
+**Terminal 2 — Django dev server:**
+```bash
+uv run manage.py runserver
+```
+
+Output yang diharapkan:
+```
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CONTROL-C.
+```
+
+Buka browser dan akses `http://127.0.0.1:8000/`. Jika integrasi berhasil, halaman akan tampil dengan styling Tailwind CSS dan komponen daisyUI.
+
+---
+
+## 11. Cara Kerja di Production
+
+### Langkah Build Frontend
+
+Saat deployment ke server, jalankan perintah berikut untuk mengompilasi semua aset:
+
+```bash
+npm run build
+```
+
+Vite akan menghasilkan file-file yang sudah dioptimasi di dalam `static/dist/`:
+
+```
+static/dist/
+├── css/
+│   └── main.css    ← CSS yang sudah diminifikasi, hanya berisi class yang dipakai
+└── js/
+    └── main.js     ← JS yang sudah diminifikasi dan dioptimasi
+```
+
+### Langkah Collect Static Django
+
+Setelah build frontend selesai, jalankan `collectstatic` agar Django mengumpulkan semua file statis ke satu tempat yang bisa dilayani Nginx:
+
+```bash
+uv run manage.py collectstatic --noinput
+```
+
+### Checklist Deployment Frontend
+
+> **Catatan:** Karena `DEBUG=False` di production, blok `{% if debug %}` di template akan otomatis merender blok `{% else %}` — yaitu aset dari `static/dist/`. Pastikan `npm run build` selalu dijalankan sebelum deployment.
+
+---
+
+## Ringkasan Perintah yang Sering Digunakan
+
+| Perintah                         | Kapan Digunakan                                             |
+| -------------------------------- | ----------------------------------------------------------- |
+| `npm run dev`                    | Setiap kali mulai coding (jalankan bersamaan dengan Django) |
+| `npm run build`                  | Sebelum deployment ke server production                     |
+| `uv run manage.py runserver`     | Menjalankan Django dev server                               |
+| `uv run manage.py collectstatic` | Sebelum deployment, setelah `npm run build`                 |
+
+## Ringkasan Struktur File Baru
+
+Setelah mengikuti panduan ini, struktur project akan bertambah dengan file-file berikut:
+
+```
+django_project/
+├── assets/                 ← BARU: file CSS & JS mentah (source)
+│   ├── css/
+│   │   └── input.css
+│   └── js/
+│       └── main.js
+│
+├── static/
+│   └── dist/               ← BARU: hasil build Vite (masuk .gitignore)
+│       ├── css/
+│       │   └── main.css
+│       └── js/
+│           └── main.js
+│
+├── templates/
+│   ├── base.html           ← BARU: template induk
+│   └── index.html          ← BARU: halaman verifikasi (hapus setelah selesai)
+│
+├── node_modules/           ← BARU: dependency Node.js (masuk .gitignore)
+├── package.json            ← BARU: konfigurasi Node.js
+├── package-lock.json       ← BARU: lock file Node.js (wajib di-commit)
+└── vite.config.js          ← BARU: konfigurasi Vite
+```
+
+---
+
+## Menggunakan Template Frontend (clone)
+
+Jika kamu ingin langsung menggunakan project yang sudah terintegrasi frontend (Vite + Tailwind CSS v4 + daisyUI), clone repositori ini:
+
+```bash
+# Clone repository dengan frontend
+git clone https://github.com/ridhoprabwo/django-modern-structure-with-uv-tailwinds.git
+cd django-modern-structure-with-uv-tailwinds
+
+# Install dependencies Python
+uv venv
+source .venv/bin/activate
+uv sync --group dev
+
+# Install dependencies frontend
+npm install
+
+# Konfigurasi environment
+cp .env.example .env
+```
+
+Isi `.env` dan jalankan migrasi seperti biasa:
+
+```bash
+uv run manage.py migrate
+uv run manage.py createsuperuser
+```
+
+Jalankan dua terminal secara bersamaan:
+
+```bash
+# Terminal 1 — Vite dev server
+npm run dev
+
+# Terminal 2 — Django dev server
+uv run manage.py runserver
+```
+
+Buka `http://127.0.0.1:8000/` — halaman verifikasi integrasi akan tampil dengan styling daisyUI.
+
+> **Catatan:** Langkah-langkah detailnya sudah dijelaskan di atas. Bagian ini hanya ringkasan bagi yang ingin langsung mencoba.
+
+---
+
+## Referensi
+
+- [Dokumentasi Resmi Django](https://docs.djangoproject.com/)
+- [Dokumentasi UV](https://docs.astral.sh/uv/)
+- [Django Best Practices — HackSoft Django Styleguide](https://github.com/HackSoftware/Django-Styleguide)
+- [Custom User Model — Django Docs](https://docs.djangoproject.com/en/stable/topics/auth/customizing/#using-a-custom-user-model-when-starting-a-project)
+- [python-decouple](https://github.com/henriquebastos/python-decouple)
+
+### Frontend (Vite + Tailwind CSS v4 + daisyUI)
+
+- [Dokumentasi Vite](https://vite.dev/)
+- [Dokumentasi Tailwind CSS v4](https://tailwindcss.com/docs)
+- [Dokumentasi daisyUI](https://daisyui.com/docs/)
+- [Tailwind CSS v4 — Vite Plugin](https://tailwindcss.com/docs/vite)
+- [Vite + Django Integration Guide](https://vite.dev/guide/backend-integration.html)

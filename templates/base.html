@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Django Project{% endblock %}</title>
+
+    {% if debug %}
+    <!--
+        Mode Development: Muat aset langsung dari Vite dev server.
+        Vite menangani Hot Module Replacement (HMR) secara otomatis.
+        Pastikan `npm run dev` sedang berjalan di terminal terpisah.
+    -->
+    <script type="module" src="http://localhost:5173/static/@vite/client"></script>
+    <script type="module" src="http://localhost:5173/static/assets/js/main.js"></script>
+
+    {% else %}
+    <!--
+        Mode Production: Muat file hasil build dari static/dist/.
+        Pastikan `npm run build` sudah dijalankan sebelum deployment.
+    -->
+    <link rel="stylesheet" href="{% static 'dist/css/main.css' %}">
+    <script type="module" src="{% static 'dist/js/main.js' %}"></script>
+    {% endif %}
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    {% block content %}{% endblock %}
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,76 @@
+# ==========================================
+# PYTHON & ENVIRONMENT
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# UV & Virtual Environment
+.venv/
+env/
+venv/
+ENV/
+
+# Catatan: File 'uv.lock' JANGAN dimasukkan ke .gitignore.
+# File uv.lock WAJIB di-commit agar versi dependency konsisten.
+
+# ==========================================
+# DJANGO
+# ==========================================
+.env
+.env.production
+.env.local
+
+# Database lokal (SQLite)
+db.sqlite3
+db.sqlite3-journal
+
+# Media dan Static (Hasil collectstatic)
+/media/
+/staticfiles/
+
+# ==========================================
+# LOGS & CACHE
+# ==========================================
+/logs/
+*.log
+.celery/
+celerybeat-schedule
+celerybeat.pid
+
+# ==========================================
+# PYTEST & COVERAGE
+# ==========================================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# RUFF / LINTER CACHES
+.ruff_cache/
+
+# ==========================================
+# IDE & OS FILES
+# ==========================================
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Data user (for development)
+.user-login.txt
+
+# ==========================================
+# NODE.JS & FRONTEND
+# ==========================================
+node_modules/
+
+# Hasil build Vite (di-generate ulang saat deployment)
+static/dist/
+
+# Log npm
+npm-debug.log*
+.npm

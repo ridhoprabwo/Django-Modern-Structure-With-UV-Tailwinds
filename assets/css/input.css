@@ -1,0 +1,13 @@
+/* Import Tailwind CSS v4 */
+@import "tailwindcss";
+
+/* Aktifkan daisyUI sebagai plugin */
+@plugin "daisyui";
+
+/*
+ * Beritahu Tailwind di mana harus mencari class yang digunakan,
+ * agar hanya class yang benar-benar dipakai yang masuk ke file CSS hasil build.
+ * Path dihitung dari lokasi file ini (assets/css/).
+ */
+@source "../../templates/**/*.html";
+@source "../../apps/**/templates/**/*.html";
